@@ -1,266 +1,124 @@
-<?php
-// index.php - الصفحة الرئيسية المتكاملة ثنائية اللغة
-require_once 'includes/db.php';
-require_once 'includes/lang.php';
-$page_title = __('site_title');
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DontWorry Tech - لا تشيل هم تك</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .hero-bg {
+            background: linear-gradient(135deg, #0a0a0a 0%, #001a14 100%);
+        }
+        .green-glow {
+            text-shadow: 0 0 25px rgb(0, 196, 140);
+        }
+        .card-hover {
+            transition: all 0.4s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px -12px rgb(0 196 140 / 0.4);
+        }
+    </style>
+</head>
+<body class="bg-black text-white overflow-x-hidden">
 
-// جلب الخدمات
-$services = $pdo->query("SELECT * FROM services WHERE is_active = 1 ORDER BY sort_order LIMIT 6")->fetchAll();
-
-// جلب المشاريع المميزة
-$featuredProjects = $pdo->query("SELECT * FROM projects WHERE is_featured = 1 ORDER BY completion_date DESC LIMIT 6")->fetchAll();
-
-require_once 'includes/header.php';
-?>
-
-<!-- Hero Section -->
-<section class="hero">
-    <div class="hero-bg">
-        <div class="hero-gradient"></div>
-        <div class="hero-particles"></div>
-    </div>
-    <div class="container">
-        <div class="hero-content" data-aos="fade-up">
-            <div class="hero-badge">
-                <span class="badge-icon">✨</span>
-                <span><?php echo __('hero_badge'); ?></span>
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full bg-black/80 backdrop-blur-md z-50 border-b border-green-900">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">✨</span>
+                <h1 class="text-2xl font-bold tracking-tight">DontWorry <span class="text-emerald-400">Tech</span></h1>
             </div>
-            <h1 class="hero-title">
-                <?php echo __('hero_title'); ?> <span class="title-gradient"><?php echo __('hero_title_gradient'); ?></span><br>
-                <?php echo __('hero_subtitle'); ?>
-            </h1>
-            <p class="hero-desc"><?php echo __('hero_desc'); ?></p>
-            <div class="hero-buttons">
-                <a href="#services" class="btn btn-primary btn-lg">
-                    <i class="fas fa-rocket"></i> <?php echo __('explore_services'); ?>
-                </a>
-                <a href="/contact.php" class="btn btn-outline btn-lg">
-                    <i class="fas fa-headset"></i> <?php echo __('contact_us'); ?>
-                </a>
+            <div class="hidden md:flex gap-8 text-lg">
+                <a href="#" class="hover:text-emerald-400 transition">الرئيسية</a>
+                <a href="#" class="hover:text-emerald-400 transition">خدماتنا</a>
+                <a href="#" class="hover:text-emerald-400 transition">أعمالنا</a>
+                <a href="#" class="hover:text-emerald-400 transition">أفكار مشاريع</a>
             </div>
-        </div>
-        
-        <div class="stats-grid" data-aos="fade-up" data-aos-delay="200">
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-project-diagram"></i></div>
-                <div class="stat-number" data-count="350">0</div>
-                <div class="stat-label"><?php echo __('projects_completed'); ?></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-smile"></i></div>
-                <div class="stat-number" data-count="100">0</div>
-                <div class="stat-label"><?php echo __('client_satisfaction'); ?> %</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-headset"></i></div>
-                <div class="stat-number" data-count="24">0</div>
-                <div class="stat-label"><?php echo __('support_247'); ?> /7</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon"><i class="fas fa-users"></i></div>
-                <div class="stat-number" data-count="15">0</div>
-                <div class="stat-label"><?php echo __('tech_experts'); ?></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Services Section -->
-<section class="services" id="services">
-    <div class="container">
-        <div class="section-header" data-aos="fade-up">
-            <span class="section-badge"><?php echo __('our_services'); ?></span>
-            <h2 class="section-title"><?php echo __('services_title'); ?> <span class="highlight"><?php echo __('services_title_highlight'); ?></span></h2>
-            <p class="section-desc"><?php echo __('services_desc'); ?></p>
-        </div>
-        
-        <div class="services-grid">
-            <?php foreach($services as $index => $service): ?>
-            <div class="service-card" data-aos="fade-up" data-aos-delay="<?php echo $index * 100; ?>">
-                <div class="service-icon">
-                    <i class="<?php echo htmlspecialchars($service['icon']); ?>"></i>
-                </div>
-                <h3><?php echo $current_lang === 'ar' ? htmlspecialchars($service['title_ar']) : htmlspecialchars($service['title_en']); ?></h3>
-                <p><?php echo $current_lang === 'ar' ? htmlspecialchars(substr($service['description_ar'], 0, 100)) . '...' : htmlspecialchars(substr($service['description_en'], 0, 100)) . '...'; ?></p>
-                <?php if($service['price']): ?>
-                    <div class="service-price"><?php echo number_format($service['price']); ?> <?php echo __('currency'); ?></div>
-                <?php endif; ?>
-                <a href="/contact.php?service=<?php echo $service['id']; ?>" class="service-link">
-                    <?php echo __('request_service'); ?> <i class="fas fa-arrow-left"></i>
-                </a>
-                <div class="service-hover-effect"></div>
-            </div>
-            <?php endforeach; ?>
-        </div>
-        
-        <div class="services-cta" data-aos="fade-up">
-            <a href="/services.php" class="btn btn-outline"><?php echo __('all_services'); ?> <i class="fas fa-arrow-left"></i></a>
-        </div>
-    </div>
-</section>
-
-<!-- Tech Strip -->
-<section class="tech-strip">
-    <div class="container">
-        <div class="section-header" data-aos="fade-up">
-            <h2 class="section-title">نعمل بأحدث <span class="highlight">التقنيات</span></h2>
-        </div>
-        <div class="tech-slider swiper" data-aos="fade-up">
-            <div class="swiper-wrapper">
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-python"></i><span>Python</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-java"></i><span>Java</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fas fa-code"></i><span>C++</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-php"></i><span>PHP</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-html5"></i><span>HTML5</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-css3-alt"></i><span>CSS3</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-js"></i><span>JavaScript</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fas fa-database"></i><span>MySQL</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-react"></i><span>React</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-node"></i><span>Node.js</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-laravel"></i><span>Laravel</span></div></div>
-                <div class="swiper-slide"><div class="tech-item"><i class="fab fa-vuejs"></i><span>Vue.js</span></div></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Featured Projects -->
-<section class="featured-projects">
-    <div class="container">
-        <div class="section-header" data-aos="fade-up">
-            <span class="section-badge">أعمالنا</span>
-            <h2 class="section-title">أحدث <span class="highlight">المشاريع المنجزة</span></h2>
-            <p class="section-desc">نفخر بتقديم أفضل الحلول لعملائنا حول العالم</p>
-        </div>
-        
-        <div class="projects-grid">
-            <?php foreach($featuredProjects as $project): ?>
-            <div class="project-card" data-aos="fade-up">
-                <div class="project-image">
-                    <img src="/assets/images/<?php echo htmlspecialchars($project['image']); ?>" alt="<?php echo $current_lang === 'ar' ? htmlspecialchars($project['title_ar']) : htmlspecialchars($project['title_en']); ?>">
-                    <div class="project-overlay">
-                        <a href="/projects/project-details.php?id=<?php echo $project['id']; ?>" class="project-link">
-                            <i class="fas fa-search-plus"></i> <?php echo __('view_details'); ?>
-                        </a>
-                    </div>
-                </div>
-                <div class="project-info">
-                    <h3><?php echo $current_lang === 'ar' ? htmlspecialchars($project['title_ar']) : htmlspecialchars($project['title_en']); ?></h3>
-                    <p><?php echo $current_lang === 'ar' ? htmlspecialchars(substr($project['description_ar'], 0, 80)) . '...' : htmlspecialchars(substr($project['description_en'], 0, 80)) . '...'; ?></p>
-                    <div class="project-tech">
-                        <?php $techs = explode(',', $project['technologies']); foreach($techs as $tech): ?>
-                            <span><?php echo htmlspecialchars(trim($tech)); ?></span>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            </div>
-            <?php endforeach; ?>
-        </div>
-    </div>
-</section>
-
-<!-- How It Works -->
-<section class="how-it-works">
-    <div class="container">
-        <div class="section-header" data-aos="fade-up">
-            <h2 class="section-title">كيف <span class="highlight">نعمل</span>؟</h2>
-            <p class="section-desc">عملية بسيطة وسلسة لتحقيق أفضل النتائج</p>
-        </div>
-        
-        <div class="steps-grid">
-            <div class="step" data-aos="fade-up" data-aos-delay="0">
-                <div class="step-number">01</div>
-                <div class="step-icon"><i class="fas fa-pen-alt"></i></div>
-                <h3><?php echo __('step1_title'); ?></h3>
-                <p><?php echo __('step1_desc'); ?></p>
-            </div>
-            <div class="step" data-aos="fade-up" data-aos-delay="100">
-                <div class="step-number">02</div>
-                <div class="step-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-                <h3><?php echo __('step2_title'); ?></h3>
-                <p><?php echo __('step2_desc'); ?></p>
-            </div>
-            <div class="step" data-aos="fade-up" data-aos-delay="200">
-                <div class="step-number">03</div>
-                <div class="step-icon"><i class="fas fa-code-branch"></i></div>
-                <h3><?php echo __('step3_title'); ?></h3>
-                <p><?php echo __('step3_desc'); ?></p>
-            </div>
-            <div class="step" data-aos="fade-up" data-aos-delay="300">
-                <div class="step-number">04</div>
-                <div class="step-icon"><i class="fas fa-handshake"></i></div>
-                <h3><?php echo __('step4_title'); ?></h3>
-                <p><?php echo __('step4_desc'); ?></p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Testimonials -->
-<section class="testimonials">
-    <div class="container">
-        <div class="section-header" data-aos="fade-up">
-            <h2 class="section-title"><?php echo __('what_clients_say'); ?></h2>
-        </div>
-        
-        <div class="testimonials-slider swiper" data-aos="fade-up">
-            <div class="swiper-wrapper">
-                <div class="swiper-slide">
-                    <div class="testimonial-card">
-                        <div class="testimonial-rating">★★★★★</div>
-                        <p class="testimonial-text">"خدمة ممتازة وفريق محترف. سلموا المشروع قبل الموعد المحدد وبجودة عالية جداً."</p>
-                        <div class="testimonial-author">
-                            <div class="author-avatar"><i class="fas fa-user-circle"></i></div>
-                            <div class="author-info">
-                                <h4>أحمد محمد</h4>
-                                <span>مطور برمجيات</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="testimonial-card">
-                        <div class="testimonial-rating">★★★★★</div>
-                        <p class="testimonial-text">"أفضل فريق تعاملت معهم. دعم فني على مدار الساعة وحلول مبتكرة."</p>
-                        <div class="testimonial-author">
-                            <div class="author-avatar"><i class="fas fa-user-circle"></i></div>
-                            <div class="author-info">
-                                <h4>سارة عبدالله</h4>
-                                <span>مديرة مشاريع</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="swiper-slide">
-                    <div class="testimonial-card">
-                        <div class="testimonial-rating">★★★★★</div>
-                        <p class="testimonial-text">"احترافية في التعامل ودقة في التنفيذ. سأعمل معهم مرة أخرى بالتأكيد."</p>
-                        <div class="testimonial-author">
-                            <div class="author-avatar"><i class="fas fa-user-circle"></i></div>
-                            <div class="author-info">
-                                <h4>محمد السيد</h4>
-                                <span>رائد أعمال</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="swiper-pagination"></div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="cta-section">
-    <div class="container">
-        <div class="cta-content" data-aos="fade-up">
-            <h2><?php echo __('ready_to_start'); ?></h2>
-            <p><?php echo __('free_consultation'); ?></p>
-            <a href="/contact.php" class="btn btn-primary btn-lg">
-                <i class="fas fa-headset"></i> <?php echo __('contact_us'); ?>
+            <a href="#request" 
+               class="bg-emerald-500 hover:bg-emerald-600 px-6 py-3 rounded-2xl font-bold transition-all active:scale-95">
+                اطلب مشروعك الآن
             </a>
         </div>
-    </div>
-</section>
+    </nav>
 
-<?php require_once 'includes/footer.php'; ?>
+    <!-- Hero Section - الجزء اللي راح يبهر -->
+    <section class="hero-bg min-h-screen flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-2 bg-emerald-900/30 text-emerald-400 px-5 py-2 rounded-3xl text-sm font-medium">
+                    <i class="fas fa-check-circle"></i>
+                    أكثر من 180 مشروع ناجح
+                </div>
+                
+                <h1 class="text-6xl md:text-7xl font-bold leading-tight">
+                    لا تشيل هم تك<br>
+                    <span class="text-emerald-400 green-glow">معك فكرة... خلّ الباقي علينا</span>
+                </h1>
+                
+                <p class="text-xl text-gray-300 max-w-lg">
+                    نحول أفكارك إلى مشاريع تخرج احترافية وتطبيقات عالمية المستوى بسرعة ودقة خارقة
+                </p>
+                
+                <div class="flex gap-4">
+                    <a href="#request" 
+                       class="bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xl px-10 py-5 rounded-3xl transition-all active:scale-95 shadow-xl shadow-emerald-500/50">
+                        ابدأ مشروعك الآن
+                    </a>
+                    <a href="#portfolio" 
+                       class="border border-emerald-400 hover:bg-white/10 font-bold text-xl px-8 py-5 rounded-3xl transition-all">
+                        شاهد أعمالنا
+                    </a>
+                </div>
+
+                <div class="flex items-center gap-10 pt-6">
+                    <div>
+                        <h3 class="text-4xl font-bold text-emerald-400">98%</h3>
+                        <p class="text-sm text-gray-400">نسبة الرضا</p>
+                    </div>
+                    <div>
+                        <h3 class="text-4xl font-bold text-emerald-400">15+</h3>
+                        <p class="text-sm text-gray-400">دولة عربية</p>
+                    </div>
+                    <div>
+                        <h3 class="text-4xl font-bold text-emerald-400">24h</h3>
+                        <p class="text-sm text-gray-400">رد سريع</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Image / Animation -->
+            <div class="relative hidden md:block">
+                <div class="absolute -inset-10 bg-emerald-500/10 rounded-[4rem] blur-3xl"></div>
+                <div class="bg-gradient-to-br from-emerald-900 to-black border border-emerald-500/30 rounded-3xl p-8 relative">
+                    <img src="https://images.unsplash.com/photo-1517180102446-f3ece451e9d8?w=800" 
+                         alt="Tech" class="rounded-2xl shadow-2xl">
+                    <div class="absolute -bottom-4 -right-4 bg-black border border-emerald-400 rounded-2xl p-5">
+                        <p class="text-emerald-400 font-bold text-lg">جاهز للتسليم</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- باقي الأقسام راح أرسلها لك بعد ما تعطيني رأيك في هذا الـ Hero -->
+
+    <script>
+        // Simple scroll animation
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.card-hover').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.8) {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
